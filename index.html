@@ -136,6 +136,23 @@ html{-webkit-text-size-adjust:100%}body{padding-bottom:env(safe-area-inset-botto
  footer .shell{font-size:12px;padding-bottom:70px}
 }
 
+/* ===== Pop-up d'information sur les prix ===== */
+.info-ov{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(17,17,17,.62);backdrop-filter:blur(3px)}
+.info-ov.show{display:flex}
+.info-card{background:#fff;border-radius:26px;max-width:560px;width:100%;max-height:92vh;max-height:92dvh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.4);border-top:6px solid #ff6a00}
+.info-in{padding:26px 26px 22px}
+.info-in .eyebrow{color:#d9441a;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.info-in h2{font-size:26px;line-height:1.08;margin:6px 0 10px}
+.info-in .lead{font-size:15.5px;color:#4a4036;margin:0 0 14px}
+.info-in ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:9px}
+.info-in li{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start;font-size:14.5px;line-height:1.4;background:#fff4e6;border-radius:14px;padding:10px 12px}
+.info-in li i{font-style:normal;font-size:20px;line-height:1}
+.info-in li b{display:block;font-size:14.5px}
+.info-note{font-size:13.5px;border-left:4px solid #f6c443;background:#fffaf0;padding:10px 12px;border-radius:0 12px 12px 0;margin:0 0 16px;color:#5a4a2a}
+.info-in button.ok{width:100%;border:0;border-radius:16px;background:#111;color:#fff;font-weight:900;font-size:16px;padding:15px;cursor:pointer}
+.info-link{background:none;border:0;color:inherit;opacity:.85;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+@media(max-width:760px){.info-ov{align-items:flex-end;padding:0}.info-card{border-radius:24px 24px 0 0;max-height:94dvh}.info-in{padding:22px 18px calc(18px + env(safe-area-inset-bottom))}.info-in h2{font-size:23px}}
+
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Commande SET"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head>
@@ -150,8 +167,8 @@ html{-webkit-text-size-adjust:100%}body{padding-bottom:env(safe-area-inset-botto
 </div></section>
 <section id="recapView" class="view"><div class="shell"><div id="recap" class="recap"></div></div></section>
 </main>
-<footer><div class="shell">Société Escrime Thionville · Campagne d’achat groupé. Les prix et frais affichés sont estimatifs et seront confirmés par l’organisateur. · <a href="admin.html" style="color:inherit;opacity:.7">Espace organisateur</a></div></footer>
-<div id="toast" class="toast"></div><dialog id="productDialog"><div id="modal"></div></dialog><div id="cartBackdrop" class="cart-backdrop"></div><div id="cartBar" class="cart-bar" hidden><div><b id="cartBarCount">0 article</b><small id="cartBarTotal"></small></div><button id="cartBarBtn">Voir ma commande</button></div>
+<footer><div class="shell">Société Escrime Thionville · Campagne d’achat groupé. Les prix et frais affichés sont estimatifs et seront confirmés par l’organisateur. · <button type="button" id="infoLink" class="info-link">Comment sont calculés les prix ?</button> · <a href="admin.html" style="color:inherit;opacity:.7">Espace organisateur</a></div></footer>
+<div id="toast" class="toast"></div><dialog id="productDialog"><div id="modal"></div></dialog><div id="infoOv" class="info-ov" role="dialog" aria-modal="true" aria-labelledby="infoTitle"><div class="info-card"><div class="info-in"><div class="eyebrow">Avant de commander</div><h2 id="infoTitle">Des prix estimés, un prix final transparent</h2><p class="lead">Les montants affichés sont de sérieuses estimations, pas des tarifs figés : le prix réel n'est connu qu'une fois la commande groupée consolidée.</p><ul><li><i>💱</i><span><b>Taux de change</b>Prix fournisseur en dollars, convertis au taux USD-euro du moment.</span></li><li><i>🛃</i><span><b>Douane et TVA</b>Droits de douane et TVA sont estimés d'après les barèmes applicables.</span></li><li><i>📦</i><span><b>Transport</b>Estimé lui aussi, puis recalculé selon le volume total de la commande groupée : plus nous commandons ensemble, mieux le fret se partage.</span></li><li><i>🤝</i><span><b>Coût final partagé avant achat</b>Il vous sera communiqué avant que la commande ne soit passée : rien n'est commandé avant que vous ayez vu le montant définitif.</span></li></ul><p class="info-note">Nos estimations sont volontairement prudentes : le coût réel a donc plus de chances d'être légèrement inférieur que supérieur. Mais c'est une tendance, pas une garantie.</p><button id="infoOk" class="ok" type="button">J'ai compris, voir le catalogue</button></div></div></div><div id="cartBackdrop" class="cart-backdrop"></div><div id="cartBar" class="cart-bar" hidden><div><b id="cartBarCount">0 article</b><small id="cartBarTotal"></small></div><button id="cartBarBtn">Voir ma commande</button></div>
 <script>
 let PRODUCTS=[];const SB_URL='https://sicylynddkcloerkzgmv.supabase.co',API=SB_URL+'/functions/v1/api',ANON='sb_publishable_SH8Acu2jjwVl2joqXzZMSA_bvBaO-kQ';
 const VAT={FR:20,LU:17};
@@ -359,6 +376,9 @@ $('#cartJump').addEventListener('click',openCart);$('#categoryChips').addEventLi
 $('#orderBanner').addEventListener('click',async e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='recap'){try{await openByToken(state.token)}catch(x){toast(x.message)}}else if(confirm('Commencer une nouvelle commande ? Votre commande enregistrée reste consultable avec son lien personnel (pensez à le conserver).')){state.token=null;state.cart={};state.quote=null;save();renderBanner(null);renderCart();toast('Nouvelle commande')}});
 $('#recap').addEventListener('click',async e=>{const t=e.target;if(t.closest('#copyLink')){const i=$('#recapLink');try{await navigator.clipboard.writeText(i.value)}catch(x){i.select();document.execCommand('copy')}toast('Lien copié')}else if(t.closest('#printRecap'))doPrint('recap');else if(t.closest('#backCatalog')){try{history.replaceState(null,'',location.href.split('#')[0])}catch(x){}setView('participant')}else if(t.closest('#editOrder')){loadCartFrom(state.last);setView('participant');openCart();toast('Modifiez votre panier puis enregistrez')}});
 $('#findOrder').addEventListener('click',async()=>{let t=state.token;if(!t){const v=prompt('Collez ici votre lien personnel (ou son code) pour retrouver votre commande :');if(!v)return;const m=String(v).match(/c=([\w-]+)/);t=m?m[1]:v.trim()}try{await openByToken(t)}catch(e){toast(e.message)}});
+const infoOv=$('#infoOv');function showInfo(){infoOv.classList.add('show');document.body.style.overflow='hidden'}function hideInfo(){infoOv.classList.remove('show');document.body.style.overflow='';try{sessionStorage.setItem('set_info_seen','1')}catch(e){}}
+$('#infoOk').addEventListener('click',hideInfo);$('#infoLink').addEventListener('click',showInfo);infoOv.addEventListener('click',e=>{if(e.target===infoOv)hideInfo()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&infoOv.classList.contains('show'))hideInfo()});
+try{if(!sessionStorage.getItem('set_info_seen'))showInfo()}catch(e){showInfo()}
 $('#cartClose').addEventListener('click',closeCart);$('#cartBackdrop').addEventListener('click',closeCart);$('#cartBarBtn').addEventListener('click',openCart);$('#campaignInstructionsParticipant').addEventListener('click',e=>e.currentTarget.classList.toggle('open'));window.addEventListener('resize',()=>{if(window.innerWidth>1000)closeCart()});
 $('#refreshData').addEventListener('click',async()=>{const bt=$('#refreshData');bt.disabled=true;try{const cat=await api({action:'catalog'});PRODUCTS=cat.products;state.campaign=cat.campaign;state.quote=null;renderCampaignStatus();renderProducts();renderCart();if(state.token){try{const r=await api({action:'get',token:state.token});state.last=r;renderBanner(r)}catch(e){}}toast('Données actualisées')}catch(e){toast(e.message)}finally{bt.disabled=false}});
 async function boot(){const m=location.hash.match(/c=([\w-]+)/);try{const cat=await api({action:'catalog'});PRODUCTS=cat.products;state.campaign=cat.campaign}catch(e){$('#grid').innerHTML=`<div class="err-box">Le catalogue est momentanément indisponible. Réessayez dans quelques instants.<br><small>${esc(e.message)}</small></div>`;return}
